@@ -1,0 +1,376 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.mycompany.pawhaven;
+
+/**
+ *
+ * @author LENOVO
+ */
+import java.util.Scanner;
+
+public class Main {
+    private static final Scanner input = new Scanner(System.in);
+    private static final PawHavenSystem sistem = new PawHavenSystem();
+
+    private static final Admin adminDemo =
+            new Admin("admin", "admin123", "Administrator PawHaven");
+    private static final Adopter adopterDemo =
+            new Adopter("adopter", "user123", "Pengguna Demo", "081234567890");
+
+    public static void main(String[] args) {
+        System.out.println("==========================================");
+        System.out.println("       PAWHAVEN - SMART LIVING");
+        System.out.println(" Aplikasi Pengelolaan Adopsi Hewan Terlantar");
+        System.out.println("==========================================");
+
+        boolean berjalan = true;
+        while (berjalan) {
+            System.out.println("\n========== MENU UTAMA ==========");
+            System.out.println("1. Login Admin");
+            System.out.println("2. Login Adopter");
+            System.out.println("3. Keluar");
+            int pilihan = bacaInt("Pilih menu: ");
+
+            switch (pilihan) {
+                case 1:
+                    loginAdmin();
+                    break;
+                case 2:
+                    loginAdopter();
+                    break;
+                case 3:
+                    berjalan = false;
+                    System.out.println("Terima kasih telah menggunakan PawHaven.");
+                    break;
+                default:
+                    System.out.println("Pilihan tidak tersedia.");
+            }
+        }
+    }
+
+    private static void loginAdmin() {
+        System.out.println("\n--- LOGIN ADMIN ---");
+        String username = bacaTeks("Username: ");
+        String password = bacaTeks("Password: ");
+
+        if (adminDemo.login(username, password)) {
+            System.out.println("Login berhasil. Selamat datang, " + adminDemo.getNama() + "!");
+            menuAdmin(adminDemo);
+        } else {
+            System.out.println("Username atau password Admin salah.");
+        }
+    }
+
+    private static void loginAdopter() {
+        System.out.println("\n--- LOGIN ADOPTER ---");
+        String username = bacaTeks("Username: ");
+        String password = bacaTeks("Password: ");
+
+        if (adopterDemo.login(username, password)) {
+            System.out.println("Login berhasil. Selamat datang, " + adopterDemo.getNama() + "!");
+            menuAdopter(adopterDemo);
+        } else {
+            System.out.println("Username atau password Adopter salah.");
+        }
+    }
+
+    private static void menuAdmin(Admin admin) {
+        boolean aktif = true;
+        while (aktif) {
+            admin.tampilkanMenu(); // Polymorphism melalui overriding
+            int pilihan = bacaInt("");
+
+            switch (pilihan) {
+                case 1: tambahDataHewan(); break;
+                case 2: tampilkanSemuaHewan(); break;
+                case 3: ubahDataHewan(); break;
+                case 4: hapusDataHewan(); break;
+                case 5: tampilkanSemuaPengajuan(); break;
+                case 6: prosesPengajuan(); break;
+                case 7: tambahCatatanPerawatan(); break;
+                case 8: tampilkanRiwayatPerawatan(); break;
+                case 9:
+                    aktif = false;
+                    System.out.println("Logout Admin berhasil.");
+                    break;
+                default:
+                    System.out.println("Pilihan tidak tersedia.");
+            }
+        }
+    }
+
+    private static void menuAdopter(Adopter adopter) {
+        boolean aktif = true;
+        while (aktif) {
+            adopter.tampilkanMenu(); // Polymorphism melalui overriding
+            int pilihan = bacaInt("");
+
+            switch (pilihan) {
+                case 1: tampilkanKatalog(); break;
+                case 2: cariHewan(); break;
+                case 3: lihatDetailHewan(); break;
+                case 4: ajukanAdopsi(adopter); break;
+                case 5: tampilkanStatusAdopsi(adopter); break;
+                case 6:
+                    aktif = false;
+                    System.out.println("Logout Adopter berhasil.");
+                    break;
+                default:
+                    System.out.println("Pilihan tidak tersedia.");
+            }
+        }
+    }
+
+    // ==================== FITUR ADMIN: HEWAN ====================
+
+    private static void tambahDataHewan() {
+        System.out.println("\n--- TAMBAH DATA HEWAN ---");
+        String nama = bacaTeks("Nama hewan: ");
+        String jenis = bacaTeks("Jenis hewan (Kucing/Anjing/dll): ");
+        int usia = bacaIntPositif("Usia (bulan): ");
+        String kelamin = bacaTeks("Jenis kelamin: ");
+        String kesehatan = bacaTeks("Kondisi kesehatan: ");
+        sistem.tambahHewan(nama, jenis, usia, kelamin, kesehatan);
+    }
+
+    private static void tampilkanSemuaHewan() {
+        System.out.println("\n--- SELURUH DATA HEWAN ---");
+        if (sistem.getDaftarHewan().isEmpty()) {
+            System.out.println("Belum ada data hewan.");
+            return;
+        }
+        for (Animal animal : sistem.getDaftarHewan()) {
+            animal.tampilkanDetail();
+        }
+    }
+
+    private static void ubahDataHewan() {
+        tampilkanSemuaHewan();
+        int id = bacaInt("Masukkan ID hewan yang akan diubah: ");
+        Animal animal = sistem.cariHewanById(id);
+        if (animal == null) {
+            System.out.println("Hewan tidak ditemukan.");
+            return;
+        }
+
+        System.out.println("Kosongkan input jika data tidak ingin diubah.");
+        String nama = bacaTeks("Nama baru [" + animal.getNama() + "]: ");
+        String jenis = bacaTeks("Jenis baru [" + animal.getJenis() + "]: ");
+        String usia = bacaTeks("Usia baru [" + animal.getUsia() + "]: ");
+        String kelamin = bacaTeks("Jenis kelamin baru [" + animal.getJenisKelamin() + "]: ");
+        String kesehatan = bacaTeks("Kesehatan baru [" + animal.getKondisiKesehatan() + "]: ");
+
+        if (!nama.isEmpty()) animal.setNama(nama);
+        if (!jenis.isEmpty()) animal.setJenis(jenis);
+        if (!usia.isEmpty()) {
+            try {
+                int nilaiUsia = Integer.parseInt(usia);
+                if (nilaiUsia >= 0) animal.setUsia(nilaiUsia);
+                else System.out.println("Usia tidak boleh negatif. Usia lama dipertahankan.");
+            } catch (NumberFormatException e) {
+                System.out.println("Usia tidak valid. Usia lama dipertahankan.");
+            }
+        }
+        if (!kelamin.isEmpty()) animal.setJenisKelamin(kelamin);
+        if (!kesehatan.isEmpty()) animal.setKondisiKesehatan(kesehatan);
+        System.out.println("Data hewan berhasil diperbarui.");
+    }
+
+    private static void hapusDataHewan() {
+        tampilkanSemuaHewan();
+        int id = bacaInt("Masukkan ID hewan yang akan dihapus: ");
+        if (sistem.hapusHewan(id)) {
+            System.out.println("Data hewan berhasil dihapus.");
+        } else {
+            System.out.println("Data tidak dapat dihapus atau ID tidak ditemukan.");
+        }
+    }
+
+    // ==================== FITUR ADMIN: ADOPSI ====================
+
+    private static void tampilkanSemuaPengajuan() {
+        System.out.println("\n--- DAFTAR PENGAJUAN ADOPSI ---");
+        if (sistem.getDaftarAdopsi().isEmpty()) {
+            System.out.println("Belum ada pengajuan adopsi.");
+            return;
+        }
+        for (Adoption adoption : sistem.getDaftarAdopsi()) {
+            adoption.tampilkanData();
+        }
+    }
+
+    private static void prosesPengajuan() {
+        tampilkanSemuaPengajuan();
+        if (sistem.getDaftarAdopsi().isEmpty()) return;
+
+        int id = bacaInt("Masukkan ID pengajuan: ");
+        Adoption adoption = sistem.cariAdopsiById(id);
+        if (adoption == null) {
+            System.out.println("Pengajuan tidak ditemukan.");
+            return;
+        }
+        if (!adoption.getStatus().equals("Menunggu")) {
+            System.out.println("Pengajuan ini sudah diproses.");
+            return;
+        }
+
+        System.out.println("1. Setujui");
+        System.out.println("2. Tolak");
+        int keputusan = bacaInt("Pilih keputusan: ");
+        boolean berhasil = false;
+
+        if (keputusan == 1) {
+            berhasil = sistem.prosesAdopsi(id, "setuju");
+        } else if (keputusan == 2) {
+            berhasil = sistem.prosesAdopsi(id, "tolak");
+        } else {
+            System.out.println("Pilihan tidak tersedia.");
+            return;
+        }
+
+        if (berhasil) {
+            System.out.println("Pengajuan berhasil diproses. Status: " + adoption.getStatus());
+        } else {
+            System.out.println("Pengajuan gagal diproses.");
+        }
+    }
+
+    // ==================== FITUR ADMIN: PERAWATAN ====================
+
+    private static void tambahCatatanPerawatan() {
+        tampilkanSemuaHewan();
+        int id = bacaInt("Masukkan ID hewan yang dirawat: ");
+        Animal animal = sistem.cariHewanById(id);
+        if (animal == null) {
+            System.out.println("Hewan tidak ditemukan.");
+            return;
+        }
+
+        System.out.println("Jenis perawatan:");
+        System.out.println("1. Pemberian makan");
+        System.out.println("2. Vaksinasi");
+        System.out.println("3. Pemberian obat");
+        System.out.println("4. Pemeriksaan kesehatan");
+        int pilihan = bacaInt("Pilih jenis perawatan: ");
+
+        String jenis;
+        switch (pilihan) {
+            case 1: jenis = "Pemberian makan"; break;
+            case 2: jenis = "Vaksinasi"; break;
+            case 3: jenis = "Pemberian obat"; break;
+            case 4: jenis = "Pemeriksaan kesehatan"; break;
+            default:
+                System.out.println("Jenis perawatan tidak tersedia.");
+                return;
+        }
+
+        String tanggal = bacaTeks("Tanggal (contoh 11-11-2026): ");
+        String keterangan = bacaTeks("Keterangan perawatan: ");
+        sistem.tambahPerawatan(animal, jenis, tanggal, keterangan);
+    }
+
+    private static void tampilkanRiwayatPerawatan() {
+        System.out.println("\n--- RIWAYAT PERAWATAN ---");
+        if (!sistem.adaRiwayatPerawatan()) {
+            System.out.println("Belum ada catatan perawatan.");
+            return;
+        }
+        for (CareRecord record : sistem.getDaftarPerawatan()) {
+            record.tampilkanData();
+        }
+    }
+
+    // ==================== FITUR ADOPTER ====================
+
+    private static void tampilkanKatalog() {
+        System.out.println("\n--- KATALOG HEWAN TERSEDIA ---");
+        boolean ditemukan = false;
+        for (Animal animal : sistem.getDaftarHewan()) {
+            if (animal.getStatusAdopsi().equals("Tersedia")) {
+                animal.tampilkanDetail();
+                ditemukan = true;
+            }
+        }
+        if (!ditemukan) System.out.println("Belum ada hewan yang tersedia.");
+    }
+
+    private static void cariHewan() {
+        String kataKunci = bacaTeks("Masukkan nama hewan: ").toLowerCase();
+        boolean ditemukan = false;
+        for (Animal animal : sistem.getDaftarHewan()) {
+            if (animal.getStatusAdopsi().equals("Tersedia")
+                    && animal.getNama().toLowerCase().contains(kataKunci)) {
+                animal.tampilkanDetail();
+                ditemukan = true;
+            }
+        }
+        if (!ditemukan) System.out.println("Hewan tidak ditemukan atau tidak tersedia.");
+    }
+
+    private static void lihatDetailHewan() {
+        tampilkanKatalog();
+        int id = bacaInt("Masukkan ID hewan: ");
+        Animal animal = sistem.cariHewanById(id);
+        if (animal == null || !animal.getStatusAdopsi().equals("Tersedia")) {
+            System.out.println("Hewan tidak ditemukan atau sudah tidak tersedia.");
+        } else {
+            animal.tampilkanDetail();
+        }
+    }
+
+    private static void ajukanAdopsi(Adopter adopter) {
+        tampilkanKatalog();
+        int id = bacaInt("Masukkan ID hewan yang ingin diadopsi: ");
+        Animal animal = sistem.cariHewanById(id);
+
+        if (animal == null || !animal.getStatusAdopsi().equals("Tersedia")) {
+            System.out.println("Hewan tidak ditemukan atau tidak tersedia.");
+            return;
+        }
+
+        String alamat = bacaTeks("Alamat tempat tinggal: ");
+        String alasan = bacaTeks("Alasan ingin mengadopsi: ");
+        sistem.ajukanAdopsi(animal, adopter, alamat, alasan);
+    }
+
+    private static void tampilkanStatusAdopsi(Adopter adopter) {
+        System.out.println("\n--- STATUS PENGAJUAN SAYA ---");
+        boolean ditemukan = false;
+        for (Adoption adoption : sistem.getDaftarAdopsi()) {
+            if (adoption.getAdopter().getUsername().equals(adopter.getUsername())) {
+                adoption.tampilkanData();
+                ditemukan = true;
+            }
+        }
+        if (!ditemukan) System.out.println("Kamu belum memiliki pengajuan adopsi.");
+    }
+
+    // ==================== INPUT DAN VALIDASI ====================
+
+    private static String bacaTeks(String pesan) {
+        System.out.print(pesan);
+        return input.nextLine().trim();
+    }
+
+    private static int bacaInt(String pesan) {
+        while (true) {
+            System.out.print(pesan);
+            String teks = input.nextLine().trim();
+            try {
+                return Integer.parseInt(teks);
+            } catch (NumberFormatException e) {
+                System.out.println("Input harus berupa angka. Silakan coba lagi.");
+            }
+        }
+    }
+
+    private static int bacaIntPositif(String pesan) {
+        while (true) {
+            int angka = bacaInt(pesan);
+            if (angka >= 0) return angka;
+            System.out.println("Angka tidak boleh negatif.");
+        }
+    }
+}
