@@ -127,11 +127,11 @@ public class Main {
 
     private static void tambahDataHewan() {
         System.out.println("\n--- TAMBAH DATA HEWAN ---");
-        String nama = bacaTeks("Nama hewan: ");
-        String jenis = bacaTeks("Jenis hewan (Kucing/Anjing/dll): ");
+        String nama = bacaTeksWajib("Nama hewan: ");
+        String jenis = bacaTeksWajib("Jenis hewan (Kucing/Anjing/dll): ");
         int usia = bacaIntPositif("Usia (bulan): ");
-        String kelamin = bacaTeks("Jenis kelamin: ");
-        String kesehatan = bacaTeks("Kondisi kesehatan: ");
+        String kelamin = bacaTeksWajib("Jenis kelamin: ");
+        String kesehatan = bacaTeksWajib("Kondisi kesehatan: ");
         sistem.tambahHewan(nama, jenis, usia, kelamin, kesehatan);
     }
 
@@ -266,8 +266,8 @@ public class Main {
                 return;
         }
 
-        String tanggal = bacaTeks("Tanggal (contoh 11-11-2026): ");
-        String keterangan = bacaTeks("Keterangan perawatan: ");
+        String tanggal = bacaTeksWajib("Tanggal (contoh 11-11-2026): ");
+        String keterangan = bacaTeksWajib("Keterangan perawatan: ");
         sistem.tambahPerawatan(animal, jenis, tanggal, keterangan);
     }
 
@@ -329,10 +329,16 @@ public class Main {
             System.out.println("Hewan tidak ditemukan atau tidak tersedia.");
             return;
         }
+        if (sistem.adaPengajuanMenunggu(animal.getId())) {
+            System.out.println("Hewan ini sedang memiliki pengajuan adopsi lain yang menunggu diproses.");
+            return;
+        }
 
-        String alamat = bacaTeks("Alamat tempat tinggal: ");
-        String alasan = bacaTeks("Alasan ingin mengadopsi: ");
-        sistem.ajukanAdopsi(animal, adopter, alamat, alasan);
+        String alamat = bacaTeksWajib("Alamat tempat tinggal: ");
+        String alasan = bacaTeksWajib("Alasan ingin mengadopsi: ");
+        if (!sistem.ajukanAdopsi(animal, adopter, alamat, alasan)) {
+            System.out.println("Pengajuan gagal dikirim.");
+        }
     }
 
     private static void tampilkanStatusAdopsi(Adopter adopter) {
@@ -352,6 +358,14 @@ public class Main {
     private static String bacaTeks(String pesan) {
         System.out.print(pesan);
         return input.nextLine().trim();
+    }
+
+    private static String bacaTeksWajib(String pesan) {
+        while (true) {
+            String teks = bacaTeks(pesan);
+            if (!teks.isEmpty()) return teks;
+            System.out.println("Input tidak boleh kosong. Silakan coba lagi.");
+        }
     }
 
     private static int bacaInt(String pesan) {
