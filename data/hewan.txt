@@ -1,0 +1,5 @@
+# id|nama|jenis|usia|jenisKelamin|kondisiKesehatan|statusAdopsi
+1|Milo|Kucing|8|Jantan|Sehat, sudah diperiksa|Tersedia
+2|Luna|Kucing|5|Betina|Sehat|Tersedia
+3|Bruno|Anjing|12|Jantan|Dalam pemulihan ringan|Tersedia
+4|Ree|Kucing|19|Betina|Sehat|Tersedia

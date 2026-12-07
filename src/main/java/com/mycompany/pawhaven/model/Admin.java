@@ -2,18 +2,23 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package com.mycompany.pawhaven;
+package com.mycompany.pawhaven.model;
 
-/**
- *
- * @author LENOVO
- */
+/** Akun pengelola hewan, pengajuan, dan catatan perawatan. */
 public class Admin extends User {
 
+    /**
+     * Membuat objek Admin dengan data yang diberikan.
+     *
+     * @param username nama akun
+     * @param password kata sandi akun
+     * @param nama nama yang ditampilkan
+     */
     public Admin(String username, String password, String nama) {
         super(username, password, nama);
     }
 
+    /** Menampilkan pilihan menu terminal untuk peran akun ini. */
     @Override
     public void tampilkanMenu() {
         System.out.println("\n========== MENU ADMIN ==========");

@@ -4,13 +4,18 @@
  */
 package com.mycompany.pawhaven;
 
-/**
- *
- * @author LENOVO
- */
-
+/** Launcher untuk menjalankan GUI dari IDE. */
 public class PawHavenLauncher {
+
+    private PawHavenLauncher() {}
+
+    /**
+     * Menjalankan aplikasi.
+     *
+     * @param args argumen baris perintah
+     */
     public static void main(String[] args) {
         PawHavenApp.main(args);
     }
 }
+

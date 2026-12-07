@@ -1,0 +1,4 @@
+target/
+*.class
+/data/akun.txt
+/data/katalog.dat
